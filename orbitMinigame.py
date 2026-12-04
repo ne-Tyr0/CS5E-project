@@ -274,6 +274,41 @@ def show_leaderboard(board_name):
 	msvcrt.getch()
 
 
+def linear_search(records, player_name):
+	"""Linear search: check every record in order and return the
+	positions (indexes) of all records whose name matches player_name."""
+	found = []
+	for index in range(len(records)):
+		if records[index]["name"] == player_name:
+			found.append(index)
+	return found
+
+
+def search_player():
+	"""Ask for a name, then show that player's ranks on every board."""
+	clear_screen()
+	print("=" * 42)
+	print("        S E A R C H   P L A Y E R")
+	print("=" * 42)
+	player_name = ask_name()
+	print()
+
+	total_found = 0
+	for board_name in LEADERBOARDS:
+		ranked = merge_sort(LEADERBOARDS[board_name])
+		positions = linear_search(ranked, player_name)
+		for index in positions:
+			record = ranked[index]
+			print(f"{board_name}: Rank {index + 1} | SCORE: {record['score']} | {format_time(record['time'])}")
+			total_found += 1
+
+	if total_found == 0:
+		print(f"No records found for {player_name}.")
+
+	print("\nPress any key to return...")
+	msvcrt.getch()
+
+
 def leaderboard_menu():
 	# Maps the key pressed to the board it opens.
 	board_choices = {
@@ -288,10 +323,12 @@ def leaderboard_menu():
 		print("=" * 42)
 		print("          L E A D E R B O A R D S")
 		print("=" * 42)
-		print("[1] Full Game\n[2] Earth\n[3] Moon\n[4] Mars\n[5] Venus\n[6] Back to Main Menu\n")
+		print("[1] Full Game\n[2] Earth\n[3] Moon\n[4] Mars\n[5] Venus\n[6] Search Player\n[7] Back to Main Menu\n")
 		key = msvcrt.getch().decode('utf-8')
-		if key == '6':
+		if key == '7':
 			break
+		if key == '6':
+			search_player()
 		if key in board_choices:
 			show_leaderboard(board_choices[key])
 
